@@ -1,21 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
-import { createPublicClient, http } from 'viem'
-import { base } from 'viem/chains'
+import { createEarlyAccessClient, EARLY_ACCESS_CONFIG, readEarlyAccessBalance } from '../src/config/earlyAccessNFT.js'
 
 export const AGENT_ACCESS_TABLE = 'agent_subscriptions'
-export const EARLY_ACCESS_CONTRACT = '0x2f2b186B666Dd58D80e0b062A65F6EBd43a3CEC1'
+export const EARLY_ACCESS_CONTRACT = EARLY_ACCESS_CONFIG.CONTRACT_ADDRESS
 export const AGENT_ACCESS_PRICE_USDC = '15'
 export const AGENT_ACCESS_PASS_PRICE_USDC = '10.5'
-
-const EARLY_ACCESS_ABI = [
-  {
-    inputs: [{ internalType: 'address', name: 'owner', type: 'address' }],
-    name: 'balanceOf',
-    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-]
 
 export function normalizeAddress(address) {
   const value = String(address || '').trim().toLowerCase()
@@ -35,29 +24,20 @@ export function getAgentAccessPrice(isPassHolder = false) {
   return isPassHolder ? AGENT_ACCESS_PASS_PRICE_USDC : AGENT_ACCESS_PRICE_USDC
 }
 
-export async function isEarlyAccessPassHolder(walletAddress) {
+export async function isEarlyAccessPassHolder(walletAddress, { throwOnFailure = false } = {}) {
   const owner = normalizeAddress(walletAddress)
   if (!owner) return false
 
   const rpcUrl =
     process.env.BASE_RPC_URL ||
     process.env.VITE_AGENT_MODE_RPC_URL ||
-    process.env.VITE_BASE_RPC_URL ||
-    'https://mainnet.base.org'
+    process.env.VITE_BASE_RPC_URL
 
   try {
-    const client = createPublicClient({
-      chain: base,
-      transport: http(rpcUrl),
-    })
-    const balance = await client.readContract({
-      address: EARLY_ACCESS_CONTRACT,
-      abi: EARLY_ACCESS_ABI,
-      functionName: 'balanceOf',
-      args: [owner],
-    })
-    return BigInt(balance || 0) > 0n
+    const balance = await readEarlyAccessBalance(createEarlyAccessClient(rpcUrl), owner)
+    return balance > 0n
   } catch (error) {
+    if (throwOnFailure) throw error
     console.warn('[Agent Access] Early Access Pass check failed:', error?.message || error)
     return false
   }

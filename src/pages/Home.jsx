@@ -16,9 +16,10 @@ import DailyQuestSystem from '../components/DailyQuestSystem'
 import { useFastDeployModal } from '../contexts/FastDeployContext'
 import { useFarcaster } from '../contexts/FarcasterContext'
 import { shouldUseRainbowKit } from '../config/rainbowkit'
-import { NETWORKS, getNetworkKey, isPumpHubSupportedChainId } from '../config/networks'
-import { AIRDROP_HUB_PATH, AIRDROP_SIMULATOR_PATH, getProductsForHome, getProductsForHomeByNetwork, getNetworksForProductIds } from '../config/products'
+import { NETWORKS, getNetworkConfig, getNetworkKey, isPumpHubSupportedChainId } from '../config/networks'
+import { AIRDROP_HUB_PATH, AIRDROP_SIMULATOR_PATH, ARCADE_PASS_IDS, NAV_SECTIONS, getProductsForHome, getProductsForHomeByNetwork, getNetworksForProductIds } from '../config/products'
 import { Gamepad2, MessageSquare, Coins, Zap, Dice1, Dice6, Trophy, User, Star, Medal, Award, TrendingUp, Image, Layers, Package, Twitter, ExternalLink, Rocket, Factory, Menu, X, Search, Shield, Sun, Moon, Trash2, Users, ArrowLeftRight, Repeat, Sparkles, RotateCcw, Gift, LayoutGrid, CircleDot, Bot, MoreHorizontal } from 'lucide-react'
+import { getGameFeeNative } from '../config/deployer'
 import { BaseHubGlyph } from '../components/BaseHubIcon'
 
 const LUCIDE_ICONS = { Coins, RotateCcw, Dice1, Gift, Search, Shield, Trash2, Star, Layers, Package, Factory, Rocket, Image, Sparkles, ArrowLeftRight, Repeat, Zap, Users, LayoutGrid, CircleDot, Bot }
@@ -600,6 +601,28 @@ const Home = () => {
 
   // Render a compact card for Farcaster mobile. sectionId: when linking from Home, pass so we can scroll back to that section.
   const renderCompactCard = (game, onClick = null, linkTo = null, sectionId = null) => {
+    const isGameCard = NAV_SECTIONS.gaming.includes(game.id)
+    const network = getNetworkConfig(chainId)
+    const fee = isGameCard && (game.playFee ?? (network.networkKey === 'tempo'
+      ? 'On-chain fee'
+      : `${getGameFeeNative(chainId)} ${network.nativeCurrency.symbol}`))
+    const feeLabel = fee && (game.isX402 ? `${fee} · x402` : fee)
+    const detailBadge = {
+      ...compactStyles.xpBadge,
+      whiteSpace: 'normal',
+      background: 'rgba(251, 191, 36, 0.15)',
+      border: '1px solid rgba(251, 191, 36, 0.3)',
+      color: '#fbbf24',
+    }
+    const gameDetails = <>
+      {feeLabel && <div style={detailBadge}>{feeLabel}</div>}
+      {isGameCard && game.isNFTGated && <div style={{
+        ...detailBadge,
+        background: 'rgba(59, 130, 246, 0.12)',
+        border: '1px solid rgba(59, 130, 246, 0.3)',
+        color: '#93c5fd',
+      }}>NFT Pass</div>}
+    </>
     const titleColor = game.color?.startsWith?.('linear') ? '#3b82f6' : (game.color || '#e5e7eb')
     const iconWrapStyle = isCompactMode ? {
       flexShrink: 0,
@@ -629,6 +652,10 @@ const Home = () => {
             <div style={compactStyles.xpBadge}>
               {game.xpReward}
             </div>
+            {isGameCard && <>
+              {game.bonusXP && <div style={detailBadge}>{game.bonusXP}</div>}
+              {gameDetails}
+            </>}
           </>
         ) : (
           <>
@@ -640,7 +667,7 @@ const Home = () => {
                 <h3 style={{ ...compactStyles.cardTitle, color: titleColor }}>
                   {game.title}
                 </h3>
-                <p style={compactStyles.cardDescription}>
+                <p style={isGameCard ? { ...compactStyles.cardDescription, whiteSpace: 'normal' } : compactStyles.cardDescription}>
                   {game.description}
                 </p>
               </div>
@@ -665,6 +692,7 @@ const Home = () => {
                   {game.bonusXP}
                 </div>
               )}
+              {gameDetails}
             </div>
           </>
         )}
@@ -753,6 +781,7 @@ const Home = () => {
       return {
         id: p.id,
         title: p.title,
+        shortTitle: ARCADE_PASS_IDS.includes(p.id) ? p.label : undefined,
         description: p.description,
         castShareText: p.castShareText || p.description,
         icon,
@@ -760,6 +789,7 @@ const Home = () => {
         color: p.color,
         xpReward: p.xpReward,
         bonusXP: p.bonusXP ?? null,
+        playFee: p.playFee,
         networks: p.networks,
         isNFTGated: p.isNFTGated ?? false,
         isX402: p.isX402 ?? false,
@@ -794,7 +824,7 @@ const Home = () => {
 
   const showDexSection = games.some(g => g.id === 'swap')
   const showNftSection = games.some(g => ['nft-launchpad', 'nft-launchpad-explore'].includes(g.id))
-  const showGamingSection = games.some(g => ['flip', 'dice', 'slot', 'lucky'].includes(g.id))
+  const showGamingSection = games.some(g => NAV_SECTIONS.gaming.includes(g.id))
   const showGuildSection = games.some(g => g.id === 'base-guild-companion')
   const showAgentSection = games.some(g => g.id === 'agent-mode')
   const showAgentIdentitySection = games.some(g => ['deploy-erc8004', 'agent-directory'].includes(g.id))
@@ -1139,8 +1169,8 @@ const Home = () => {
                               <Sparkles size={18} style={{ color: 'white' }} />
                             </div>
                             <h3 style={{ ...compactStyles.cardTitle, color: '#8b5cf6' }}>Wheel</h3>
-                            <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>2K-224K</div>
-                            <div style={{ fontSize: 10, fontWeight: 700, color: '#c4b5fd' }}>x402</div>
+                            <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>3.5K–224K</div>
+                            <div style={{ fontSize: 10, fontWeight: 700, color: '#c4b5fd' }}>0.05 USDC · x402</div>
                           </>
                         ) : (
                           <>
@@ -1150,13 +1180,13 @@ const Home = () => {
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <h3 style={{ ...compactStyles.cardTitle, color: '#8b5cf6' }}>NFT Wheel of Fortune</h3>
-                                <p style={compactStyles.cardDescription}>Spin to win 2K-224K XP daily! Pay via x402. (NFT holders only)</p>
+                                <p style={compactStyles.cardDescription}>Spin for XP. NFT Pass required.</p>
                               </div>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: 'auto' }}>
-                              <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>2K-224K XP</div>
+                              <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>3.5K–224K XP</div>
                               <div style={{ background: 'rgba(251, 191, 36, 0.15)', border: '1px solid rgba(251, 191, 36, 0.3)', borderRadius: '20px', padding: '4px 12px', fontSize: '11px', fontWeight: '700', color: '#fbbf24' }}>MEGA JACKPOT</div>
-                              <div style={{ background: 'rgba(196, 181, 253, 0.12)', border: '1px solid rgba(167, 139, 250, 0.35)', borderRadius: '20px', padding: '4px 12px', fontSize: '11px', fontWeight: '700', color: '#c4b5fd' }}>x402</div>
+                              <div style={{ background: 'rgba(196, 181, 253, 0.12)', border: '1px solid rgba(167, 139, 250, 0.35)', borderRadius: '20px', padding: '4px 12px', fontSize: '11px', fontWeight: '700', color: '#c4b5fd' }}>0.05 USDC · x402</div>
                             </div>
                           </>
                         )}
@@ -1173,8 +1203,8 @@ const Home = () => {
                               <CircleDot size={18} style={{ color: 'white' }} />
                             </div>
                             <h3 style={{ ...compactStyles.cardTitle, color: '#22d3ee' }}>Plinko</h3>
-                            <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>2K-224K</div>
-                            <div style={{ fontSize: 10, fontWeight: 700, color: '#67e8f9' }}>x402</div>
+                            <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>3.5K–224K</div>
+                            <div style={{ fontSize: 10, fontWeight: 700, color: '#67e8f9' }}>0.05 USDC · x402</div>
                           </>
                         ) : (
                           <>
@@ -1184,19 +1214,22 @@ const Home = () => {
                               </div>
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <h3 style={{ ...compactStyles.cardTitle, color: '#22d3ee' }}>NFT Plinko</h3>
-                                <p style={compactStyles.cardDescription}>Arcade drop — same XP odds as Wheel. Pay via x402. (NFT holders)</p>
+                                <p style={compactStyles.cardDescription}>Drop a ball for XP. NFT Pass required.</p>
                               </div>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: 'auto' }}>
-                              <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>2K-224K XP</div>
+                              <div style={{ ...compactStyles.xpBadge, color: '#fbbf24' }}>3.5K–224K XP</div>
                               <div style={{ background: 'rgba(251, 191, 36, 0.15)', border: '1px solid rgba(251, 191, 36, 0.3)', borderRadius: '20px', padding: '4px 12px', fontSize: '11px', fontWeight: '700', color: '#fbbf24' }}>MEGA JACKPOT</div>
-                              <div style={{ background: 'rgba(34, 211, 238, 0.12)', border: '1px solid rgba(34, 211, 238, 0.35)', borderRadius: '20px', padding: '4px 12px', fontSize: '11px', fontWeight: '700', color: '#67e8f9' }}>x402</div>
+                              <div style={{ background: 'rgba(34, 211, 238, 0.12)', border: '1px solid rgba(34, 211, 238, 0.35)', borderRadius: '20px', padding: '4px 12px', fontSize: '11px', fontWeight: '700', color: '#67e8f9' }}>0.05 USDC · x402</div>
                             </div>
                           </>
                         )}
                       </div>
                     </div>
                   </Link>
+                  {games.filter((game) => ARCADE_PASS_IDS.includes(game.id)).map((game) =>
+                    renderCompactCard(game, null, game.path, 'early-access')
+                  )}
                 </div>
               </div>
 
@@ -1650,7 +1683,7 @@ const Home = () => {
                     <MessageSquare size={compactStyles.iconSize} />
                   </div>
                   <h2 style={compactStyles.categoryTitle}>GM & GN</h2>
-                  {!isCompactMode && renderNetworkLogos(getNetworksForProductIds(['flip', 'dice', 'slot', 'lucky']))}
+                  {!isCompactMode && renderNetworkLogos(getNetworksForProductIds(NAV_SECTIONS.gaming))}
                 </div>
                 <div style={compactStyles.cardGrid}>
                   <button
@@ -1782,10 +1815,10 @@ const Home = () => {
                     <Gamepad2 size={compactStyles.iconSize} />
                   </div>
                   <h2 style={compactStyles.categoryTitle}>GAMING</h2>
-                  {!isCompactMode && renderNetworkLogos(getNetworksForProductIds(['flip', 'dice', 'slot', 'lucky']))}
+                  {!isCompactMode && renderNetworkLogos(getNetworksForProductIds(NAV_SECTIONS.gaming))}
                 </div>
                 <div style={compactStyles.cardGrid}>
-                  {games.filter(g => ['flip', 'dice', 'slot', 'lucky'].includes(g.id)).map((game) =>
+                  {games.filter(g => NAV_SECTIONS.gaming.includes(g.id)).map((game) =>
                     renderCompactCard(game, null, game.path, 'gaming')
                   )}
                 </div>

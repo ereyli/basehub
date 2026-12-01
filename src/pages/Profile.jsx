@@ -164,7 +164,7 @@ const Profile = () => {
             console.log('🎮 Unique game types:', [...new Set(gameTypes)])
             
             const newStats = {
-              gamesPlayed: gameTypes.filter(t => ['GM_GAME', 'GN_GAME', 'FLIP_GAME', 'DICE_ROLL', 'LUCKY_NUMBER', 'SLOT_GAME'].includes(t)).length,
+              gamesPlayed: gameTypes.filter(t => ['GM_GAME', 'GN_GAME', 'FLIP_GAME', 'DICE_ROLL', 'LUCKY_NUMBER', 'SLOT_GAME', 'ARCADE_PINBALL', 'ARCADE_PUZZLE', 'ARCADE_DUEL'].includes(t)).length,
               swapsCompleted: gameTypes.filter(t => t === 'SWAP' || t === 'SWAP_VOLUME').length,
               nftsMinted: gameTypes.filter(t => t === 'NFT_MINT').length,
               gmUsed: gameTypes.filter(t => t === 'GM_GAME').length,
@@ -288,6 +288,10 @@ const Profile = () => {
       'DICE_ROLL': 'Dice Roll',
       'LUCKY_NUMBER': 'Lucky Number',
       'SLOT_GAME': 'Slot Game',
+      'ARCADE_PINBALL': 'Base Pinball',
+      'ARCADE_PUZZLE': 'Base Puzzle Rush',
+      'ARCADE_DUEL': 'Friend Duel',
+      'ARCADE_DUEL_BONUS': 'Friend Duel Bonus',
       'SWAP': 'Token Swap',
       'NFT_MINT': 'NFT Mint',
       'SWAP_VOLUME': 'Swap Volume',

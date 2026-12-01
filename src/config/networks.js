@@ -1,4 +1,5 @@
 import tempoLogo from '../../Tempo logo.jpg'
+import { BASE_RPC_URLS } from './earlyAccessNFT'
 
 // Multi-network configuration
 // Mainnet + Testnet. When adding testnet networks, also add them to CONTRACT_ADDRESSES.
@@ -21,11 +22,7 @@ export const NETWORKS = {
       symbol: 'ETH',
       decimals: 18,
     },
-    rpcUrls: [
-      'https://base-rpc.publicnode.com',
-      'https://base.meowrpc.com',
-      'https://mainnet.base.org',
-    ].filter(Boolean),
+    rpcUrls: BASE_RPC_URLS,
     blockExplorerUrls: ['https://basescan.org'],
     iconUrls: ['https://base.org/favicon.ico'],
     isFarcasterSupported: true, // Only Base supports Farcaster

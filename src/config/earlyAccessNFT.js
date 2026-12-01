@@ -1,3 +1,29 @@
+import { createPublicClient, fallback, http } from 'viem'
+import { base } from 'viem/chains'
+
+export const BASE_RPC_URLS = [
+  'https://base-rpc.publicnode.com',
+  'https://base.meowrpc.com',
+  'https://mainnet.base.org',
+]
+
+export function createEarlyAccessClient(preferredRpc) {
+  const urls = [...new Set([preferredRpc, ...BASE_RPC_URLS].filter(Boolean))]
+  return createPublicClient({
+    chain: base,
+    transport: fallback(urls.map((url) => http(url, { timeout: 4000, retryCount: 0 })), { retryCount: 0 }),
+  })
+}
+
+export function readEarlyAccessBalance(client, wallet) {
+  return client.readContract({
+    address: EARLY_ACCESS_CONFIG.CONTRACT_ADDRESS,
+    abi: EARLY_ACCESS_ABI,
+    functionName: 'balanceOf',
+    args: [wallet],
+  })
+}
+
 // Early Access NFT Contract Configuration
 // Update this address after deploying the contract manually
 

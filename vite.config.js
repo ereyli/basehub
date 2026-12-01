@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 
 function localApiPlugin() {
   const routes = {
+    '/api/base-arcade': './api/base-arcade.js',
     '/api/base-airdrop-check': './api/base-airdrop-check.js',
     '/api/erc8004-agents': './api/erc8004-agents.js',
     '/api/erc8004-agent-views': './api/erc8004-agent-views.js',
@@ -29,7 +30,7 @@ function localApiPlugin() {
             }
           }
 
-          const mod = pathname === '/api/base-airdrop-check'
+          const mod = pathname === '/api/base-airdrop-check' || pathname === '/api/base-arcade'
             ? await server.ssrLoadModule(route)
             : await import(`${route}?t=${Date.now()}`)
           const handlerReq = {

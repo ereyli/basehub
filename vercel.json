@@ -1,5 +1,6 @@
 {
   "functions": {
+    "api/base-arcade.js": { "maxDuration": 60 },
     "api/base-airdrop-check.js": { "maxDuration": 60 }
   },
   "redirects": [

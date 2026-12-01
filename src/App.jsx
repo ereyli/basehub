@@ -93,6 +93,7 @@ const Profile = lazy(() => import('./pages/Profile'))
 const EarlyAccessNFT = lazy(() => import('./pages/EarlyAccessNFT'))
 const NFTWheelGame = lazy(() => import('./pages/NFTWheelGame'))
 const NFTPlinkoGame = lazy(() => import('./pages/NFTPlinkoGame'))
+const BaseArcade = lazy(() => import('./pages/BaseArcade'))
 const PumpHub = lazy(() => import('./pages/PumpHub'))
 const FrameLanding = lazy(() => import('./pages/FrameLanding'))
 const BaseGuildCompanion = lazy(() => import('./pages/BaseGuildCompanion'))
@@ -431,6 +432,9 @@ function FarcasterAppContent() {
               <Route path="/early-access" element={<EarlyAccessNFT />} />
               <Route path="/nft-wheel" element={<NFTWheelGame />} />
               <Route path="/nft-plinko" element={<NFTPlinkoGame />} />
+              <Route path="/base-pinball" element={<BaseArcade mode="pinball" />} />
+              <Route path="/base-puzzle-rush" element={<BaseArcade mode="puzzle" />} />
+              <Route path="/friend-duel" element={<BaseArcade mode="duel" />} />
               <Route path="/pumphub" element={<PumpHub />} />
               <Route path={AIRDROP_HUB_PATH} element={<AirdropHub />} />
               <Route path={AIRDROP_SIMULATOR_PATH} element={<BaseAirdropCheck />} />
@@ -518,6 +522,9 @@ function WebAppContent() {
               <Route path="/early-access" element={<EarlyAccessNFT />} />
               <Route path="/nft-wheel" element={<NFTWheelGame />} />
               <Route path="/nft-plinko" element={<NFTPlinkoGame />} />
+              <Route path="/base-pinball" element={<BaseArcade mode="pinball" />} />
+              <Route path="/base-puzzle-rush" element={<BaseArcade mode="puzzle" />} />
+              <Route path="/friend-duel" element={<BaseArcade mode="duel" />} />
 <Route path="/pumphub" element={<PumpHub />} />
             <Route path={AIRDROP_HUB_PATH} element={<AirdropHub />} />
             <Route path={AIRDROP_SIMULATOR_PATH} element={<BaseAirdropCheck />} />

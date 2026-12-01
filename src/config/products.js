@@ -4,6 +4,10 @@
  * icon: Lucide icon name (string). iconImage: optional path for custom image.
  */
 
+import { ARCADE_GAMES, ARCADE_XP_LABEL } from '../features/arcade/game.js'
+
+export const ARCADE_PASS_IDS = ['base-pinball', 'base-puzzle-rush', 'friend-duel']
+
 export const AIRDROP_HUB_PATH = '/airdrop-hub'
 export const AIRDROP_SIMULATOR_PATH = '/airdrop'
 
@@ -23,11 +27,11 @@ export const CATEGORIES = {
 
 /** Nav section id -> product ids for sidebar/bottom nav */
 export const NAV_SECTIONS = {
-  gaming: ['flip', 'dice', 'slot', 'lucky'],
+  gaming: ['flip', 'dice', 'slot', 'lucky', ...ARCADE_PASS_IDS],
   guild: ['base-guild-companion'],
   /** Agent: wallet-centered bounded automation for BaseHub actions */
   agent: ['agent-mode'],
-  nft: ['early-access', 'nft-launchpad', 'nft-launchpad-explore', 'nft-plinko'],
+  nft: ['early-access', 'nft-launchpad', 'nft-launchpad-explore', 'nft-plinko', ...ARCADE_PASS_IDS],
   analysis: ['base-airdrop-check', 'wallet-analysis', 'contract-security', 'allowance-cleaner'],
   deploy: ['deploy-b20', 'deploy-erc8004', 'agent-directory', 'deploy', 'deploy-erc721', 'deploy-erc1155'],
   social: [],
@@ -77,14 +81,17 @@ const NFT_LAUNCHPAD_NETWORKS = ['base', 'ink', 'soneium', 'megaeth', 'tempo', 'a
 
 const PRODUCTS_ALL = [
   { id: 'early-access', path: '/early-access', label: 'Early Access', title: 'Early Access Pass', description: 'Mint your BaseHub Early Access Pass and unlock exclusive benefits', castShareText: CAST_SHARE['early-access'], category: CATEGORIES.EARLY_ACCESS, color: '#fbbf24', icon: 'Rocket', xpReward: '3000 XP', bonusXP: null, networks: ['base'] },
-  { id: 'nft-wheel', path: '/nft-wheel', label: 'NFT Wheel', title: 'NFT Wheel of Fortune', description: 'Spin to win XP — pay via x402 on Base (USDC). NFT holders only.', castShareText: CAST_SHARE['nft-wheel'], category: CATEGORIES.EARLY_ACCESS, color: '#8b5cf6', icon: 'Sparkles', xpReward: '2K-224K XP', bonusXP: 'MEGA JACKPOT!', networks: ['base'], isNFTGated: true },
-  { id: 'nft-plinko', path: '/nft-plinko', label: 'NFT Plinko', title: 'NFT Plinko', description: 'Drop the ball and win XP — same odds as Wheel. Pay via x402. NFT holders only.', castShareText: CAST_SHARE['nft-plinko'], category: CATEGORIES.EARLY_ACCESS, color: '#22d3ee', icon: 'CircleDot', xpReward: '2K-224K XP', bonusXP: 'MEGA JACKPOT!', networks: ['base'], isNFTGated: true },
+  { id: 'nft-wheel', path: '/nft-wheel', label: 'NFT Wheel', title: 'NFT Wheel of Fortune', description: 'Spin to win XP — pay via x402 on Base (USDC). NFT holders only.', castShareText: CAST_SHARE['nft-wheel'], category: CATEGORIES.EARLY_ACCESS, color: '#8b5cf6', icon: 'Sparkles', xpReward: ARCADE_XP_LABEL, bonusXP: 'MEGA JACKPOT!', networks: ['base'], isNFTGated: true },
+  { id: 'nft-plinko', path: '/nft-plinko', label: 'NFT Plinko', title: 'NFT Plinko', description: 'Drop the ball and win XP — same odds as Wheel. Pay via x402. NFT holders only.', castShareText: CAST_SHARE['nft-plinko'], category: CATEGORIES.EARLY_ACCESS, color: '#22d3ee', icon: 'CircleDot', xpReward: ARCADE_XP_LABEL, bonusXP: 'MEGA JACKPOT!', networks: ['base'], isNFTGated: true },
   { id: 'x402-premium', path: null, label: 'x402 test', title: 'x402 test', description: 'Pay 0.1 USDC via x402', castShareText: CAST_SHARE['x402-premium'], category: CATEGORIES.SOCIAL, color: '#8b5cf6', icon: 'Star', xpReward: '500 XP', bonusXP: '0.1 USDC', networks: ['base'], isX402: true, isPayment: true },
   { id: 'swap', path: '/swap', label: 'SwapHub', title: 'SwapHub', description: 'DEX Aggregator - Swap tokens on Base', castShareText: CAST_SHARE['swap'], category: CATEGORIES.DEX, color: '#3b82f6', icon: 'ArrowLeftRight', xpReward: '5k XP / $100', bonusXP: 'Milestones up to 50M XP', networks: ['base'] },
-  { id: 'flip', path: '/flip', label: 'Coinflip', title: 'Coin Flip', description: 'Flip a coin and earn XP', castShareText: CAST_SHARE['flip'], category: CATEGORIES.GAMING, color: '#f59e0b', icon: 'Coins', iconImage: '/crypto-logos/basahub logo/CoinFlip.png', xpReward: '150 XP', bonusXP: '+500 XP (Win)', networks: FULL_EVM_NETWORKS },
-  { id: 'dice', path: '/dice', label: 'Dice Roll', title: 'Dice Roll', description: 'Roll dice and earn XP', castShareText: CAST_SHARE['dice'], category: CATEGORIES.GAMING, color: '#10b981', icon: 'Dice1', iconImage: '/crypto-logos/basahub logo/DiceRoll.png', xpReward: '150 XP', bonusXP: '+1500 XP (Win)', networks: FULL_EVM_NETWORKS },
-  { id: 'slot', path: '/slot', label: 'Slots', title: 'Crypto Slots', description: 'Spin the reels and win XP', castShareText: CAST_SHARE['slot'], category: CATEGORIES.GAMING, color: '#dc2626', icon: 'Gift', iconImage: '/crypto-logos/basahub logo/CryptoSloth.png', xpReward: '150 XP', bonusXP: '+2000 XP (Combo)', networks: FULL_EVM_NETWORKS },
-  { id: 'lucky', path: '/lucky', label: 'Lucky Number', title: 'Lucky Number', description: 'Guess 1-10 and earn XP', castShareText: CAST_SHARE['lucky'], category: CATEGORIES.GAMING, color: '#3b82f6', icon: 'RotateCcw', iconImage: '/crypto-logos/basahub logo/luckynumber.png', xpReward: '150 XP', bonusXP: '+1000 XP (Win)', networks: FULL_EVM_NETWORKS },
+  { id: 'flip', path: '/flip', label: 'Coinflip', title: 'Coin Flip', description: 'Pick heads or tails.', castShareText: CAST_SHARE['flip'], category: CATEGORIES.GAMING, color: '#f59e0b', icon: 'Coins', iconImage: '/crypto-logos/basahub logo/CoinFlip.png', xpReward: '150 XP', bonusXP: '+500 XP (Win)', networks: FULL_EVM_NETWORKS },
+  { id: 'dice', path: '/dice', label: 'Dice Roll', title: 'Dice Roll', description: 'Guess the roll from 1 to 6.', castShareText: CAST_SHARE['dice'], category: CATEGORIES.GAMING, color: '#10b981', icon: 'Dice1', iconImage: '/crypto-logos/basahub logo/DiceRoll.png', xpReward: '150 XP', bonusXP: '+1500 XP (Win)', networks: FULL_EVM_NETWORKS },
+  { id: 'slot', path: '/slot', label: 'Slots', title: 'Crypto Slots', description: 'Match symbols across four reels.', castShareText: CAST_SHARE['slot'], category: CATEGORIES.GAMING, color: '#dc2626', icon: 'Gift', iconImage: '/crypto-logos/basahub logo/CryptoSloth.png', xpReward: '150 XP', bonusXP: '+2000 XP (Max combo)', playFee: '1 credit / spin', networks: FULL_EVM_NETWORKS },
+  { id: 'lucky', path: '/lucky', label: 'Lucky Number', title: 'Lucky Number', description: 'Guess the number from 1 to 10.', castShareText: CAST_SHARE['lucky'], category: CATEGORIES.GAMING, color: '#3b82f6', icon: 'RotateCcw', iconImage: '/crypto-logos/basahub logo/luckynumber.png', xpReward: '150 XP', bonusXP: '+1000 XP (Win)', networks: FULL_EVM_NETWORKS },
+  { id: 'base-pinball', path: '/base-pinball', label: 'Pinball', title: 'Base Pinball', description: 'Three balls, 35 seconds, daily leaderboard.', category: CATEGORIES.EARLY_ACCESS, color: '#60a5fa', icon: 'CircleDot', xpReward: ARCADE_XP_LABEL, playFee: `${ARCADE_GAMES.pinball.price} USDC`, networks: ['base'], isX402: true, isNFTGated: true },
+  { id: 'base-puzzle-rush', path: '/base-puzzle-rush', label: 'Puzzle Rush', title: 'Base Puzzle Rush', description: 'Solve in 60 seconds. Fewer moves earn more XP.', category: CATEGORIES.EARLY_ACCESS, color: '#a78bfa', icon: 'Gamepad2', xpReward: ARCADE_XP_LABEL, playFee: `${ARCADE_GAMES.puzzle.price} USDC`, networks: ['base'], isX402: true, isNFTGated: true },
+  { id: 'friend-duel', path: '/friend-duel', label: 'Friend Duel', title: 'Friend Duel', description: 'Invite a friend or join an open puzzle duel.', category: CATEGORIES.EARLY_ACCESS, color: '#22d3ee', icon: 'Users', xpReward: ARCADE_XP_LABEL, playFee: `${ARCADE_GAMES.duel.price} USDC / room`, networks: ['base'], isX402: true, isNFTGated: true },
   { id: 'wallet-analysis', path: '/wallet-analysis', label: 'Wallet Analysis', title: 'Wallet Analysis', description: 'Get fun insights about any wallet', castShareText: CAST_SHARE['wallet-analysis'], category: CATEGORIES.ANALYSIS, color: '#3b82f6', icon: 'Search', xpReward: '400 XP', bonusXP: '0.40 USDC', networks: ['base'], isX402: true },
   { id: 'base-airdrop-check', path: AIRDROP_SIMULATOR_PATH, label: 'Airdrop Simulator', title: 'Base Airdrop Simulator', description: 'Analyze any Base address, compare historical criteria and explore hypothetical allocations.', castShareText: CAST_SHARE['base-airdrop-check'], category: CATEGORIES.ANALYSIS, color: '#60a5fa', icon: 'Search', xpReward: null, bonusXP: null, networks: ['base'] },
   { id: 'contract-security', path: '/contract-security', label: 'Contract Security', title: 'Contract Security', description: 'Analyze smart contract security risks', castShareText: CAST_SHARE['contract-security'], category: CATEGORIES.ANALYSIS, color: '#8b5cf6', icon: 'Shield', xpReward: '500 XP', bonusXP: '0.50 USDC', networks: ['base'], isX402: true },

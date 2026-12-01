@@ -1,7 +1,5 @@
 // XP utility functions with Supabase integration
 import { supabase } from '../config/supabase'
-import { createPublicClient, http, fallback } from 'viem'
-import { base } from 'viem/chains'
 import { isTestnetChainId, NETWORKS } from '../config/networks'
 
 // SDK-derived miniapp/Base detection (set async from FarcasterContext) – Base app UA often generic, so we rely on sdk.context.clientFid
@@ -158,45 +156,19 @@ export function notifyXPRefresh () {
 }
 
 // Get NFT count for wallet (returns 0 if no NFT)
-export const getNFTCount = async (walletAddress) => {
+export const getNFTCount = async (walletAddress, { fresh = false, throwOnFailure = false } = {}) => {
   if (!walletAddress) return 0
-
-  // Check cache
-  const cached = nftCountCache.get(walletAddress)
-  if (cached && Date.now() - cached.timestamp < NFT_CACHE_DURATION) {
-    return cached.count
-  }
+  const wallet = walletAddress.toLowerCase()
+  const cached = nftCountCache.get(wallet)
+  if (!fresh && cached && Date.now() - cached.timestamp < NFT_CACHE_DURATION) return cached.count
 
   try {
-    const { EARLY_ACCESS_CONFIG, EARLY_ACCESS_ABI } = await import('../config/earlyAccessNFT.js')
-    if (!EARLY_ACCESS_CONFIG?.CONTRACT_ADDRESS) {
-      return 0
-    }
-
-    // Use fallback RPCs that support CORS (browser). LlamaRPC blocks browser origin.
-    const baseRpcUrls = [
-      ...(NETWORKS.BASE.rpcUrls || []),
-      'https://base-rpc.publicnode.com',
-    ]
-    const transport = fallback(
-      baseRpcUrls.map((url) => http(url, { retryCount: 1, retryDelay: 500 }))
-    )
-    const publicClient = createPublicClient({
-      chain: base,
-      transport
-    })
-
-    const balance = await publicClient.readContract({
-      address: EARLY_ACCESS_CONFIG.CONTRACT_ADDRESS,
-      abi: EARLY_ACCESS_ABI,
-      functionName: 'balanceOf',
-      args: [walletAddress]
-    })
-
-    const nftCount = Number(balance || 0)
-    nftCountCache.set(walletAddress, { count: nftCount, timestamp: Date.now() })
-    return nftCount
+    const { createEarlyAccessClient, readEarlyAccessBalance } = await import('../config/earlyAccessNFT.js')
+    const count = Number(await readEarlyAccessBalance(createEarlyAccessClient(), wallet))
+    nftCountCache.set(wallet, { count, timestamp: Date.now() })
+    return count
   } catch (error) {
+    if (throwOnFailure) throw error
     console.warn('⚠️ NFT count check failed, using base XP:', error)
     return 0
   }
