@@ -69,6 +69,7 @@
     "apexcharts": "^5.3.6",
     "buffer": "^6.0.3",
     "ethers": "^6.8.1",
+    "express": "5.3.0",
     "form-data": "^4.0.5",
     "hono": "^4.10.4",
     "jsbi": "^4.3.2",
